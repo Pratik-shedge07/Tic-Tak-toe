@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Tic Tac Toe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 80px);
+      grid-gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .cell {
+      width: 80px;
+      height: 80px;
+      background: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background 0.2s;
+    }
+
+    .cell:hover {
+      background: #555;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 8px 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background: #444;
+      color: #fff;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #666;
+    }
+
+    .history {
+      max-width: 260px;
+    }
+
+    .history ol {
+      padding-left: 20px;
+    }
+
+    .result {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple Tic Tac Toe</h1>
+
+  <div class="controls">
+    <div>Turn: <span id="turn">X</span></div>
+    <button id="undo">Undo</button>
+    <button id="reset">Reset</button>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="history">
+    <h3>Moves History</h3>
+    <ol id="history"></ol>
+  </div>
+
+  <div class="result" id="result"></div>
+
+  <script>
+    const boardEl = document.getElementById("board");
+    const turnEl = document.getElementById("turn");
+    const historyEl = document.getElementById("history");
+    const resultEl = document.getElementById("result");
+    const resetBtn = document.getElementById("reset");
+    const undoBtn = document.getElementById("undo");
+
+    let board = Array(9).fill(null);
+    let xTurn = true;
+    let history = [];
+
+    function renderBoard() {
+      boardEl.innerHTML = "";
+      board.forEach((val, i) => {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.textContent = val || "";
+        cell.addEventListener("click", () => handleMove(i));
+        boardEl.appendChild(cell);
+      });
+    }
+
+    function checkWinner() {
+      const lines = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      for(const [a,b,c] of lines){
+        if(board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+      }
+      if(board.every(Boolean)) return "Draw";
+      return null;
+    }
+
+    function handleMove(i) {
+      if(board[i] || checkWinner()) return;
+      const mark = xTurn ? "X" : "O";
+      board[i] = mark;
+      history.push({i, mark});
+      xTurn = !xTurn;
+      update();
+    }
+
+    function update() {
+      renderBoard();
+      turnEl.textContent = xTurn ? "X" : "O";
+      renderHistory();
+      const winner = checkWinner();
+      if(winner) {
+        resultEl.textContent = winner === "Draw" ? "It's a draw!" : `Winner: ${winner}`;
+      } else {
+        resultEl.textContent = "";
+      }
+    }
+
+    function renderHistory() {
+      historyEl.innerHTML = history.map((h, idx) => `<li>Move ${idx+1}: ${h.mark} → Cell ${h.i+1}</li>`).join("");
+    }
+
+    resetBtn.addEventListener("click", () => {
+      board = Array(9).fill(null);
+      history = [];
+      xTurn = true;
+      update();
+    });
+
+    undoBtn.addEventListener("click", () => {
+      if(history.length === 0 || checkWinner()) return;
+      const last = history.pop();
+      board[last.i] = null;
+      xTurn = (last.mark === "X");
+      update();
+    });
+
+    update();
+  </script>
+</body>
+</html>
